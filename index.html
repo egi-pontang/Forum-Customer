@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Forum Sinergi dan Solusi Permasalahan Layanan Pelanggan</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#14171a;--mu:#5c6670;--ln:#dde0e4;--ac:#f2b705;--act:#14171a;--bl:#1f5fa8;--rd:#c92a2a;--gr:#2f9e6e;--or:#d9480f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14171a;--card:#1f2429;--tx:#f1f2f4;--mu:#9aa4ad;--ln:#323a42;--act:#14171a}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14171a;color:#fff;padding:18px 16px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c8cdd2;font-size:13px}
+main{max-width:980px;margin:0 auto;padding:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+input,select,textarea,button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:8px 10px;max-width:100%}
+textarea{width:100%;min-height:90px}button{cursor:pointer}.pri{background:var(--ac);color:var(--act);border-color:var(--ac);font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.chip{border-radius:99px;padding:4px 12px;font-size:13px}.chip.on{background:var(--tx);color:var(--bg)}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:14px;margin-bottom:10px}
+.case{cursor:pointer}.case:hover{border-color:var(--ac)}.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.b{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--ln);color:var(--tx)}
+.P1{background:var(--rd);color:#fff}.P2{background:var(--or);color:#fff}.P3{background:var(--bl);color:#fff}.P4{background:var(--mu);color:#fff}.ok{background:var(--gr);color:#fff}
+.mu{color:var(--mu);font-size:13px}h2{font-size:18px;margin:0 0 6px}h3{font-size:15px;margin:14px 0 6px}
+.msg{border-left:4px solid var(--ln);padding:8px 12px;margin:8px 0;background:var(--bg);border-radius:0 8px 8px 0;white-space:pre-wrap}.msg.t{border-color:var(--ac)}.msg.sol{border-color:var(--gr)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:640px){.g2{grid-template-columns:1fr}}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 3px}label input,label select{width:100%}
+.hint{background:var(--bg);border:1px dashed var(--ln);border-radius:8px;padding:8px 12px;font-size:13px}.hint b{display:block}
+.chk label{display:inline-block;font-weight:400;margin:2px 10px 2px 0}.chk input{width:auto}
+a.back{cursor:pointer;color:var(--bl);font-size:14px}.note{font-size:12px;color:var(--mu);margin-top:16px}
+.msg.int{border-color:var(--rd);opacity:.9}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.g4 b{font-size:24px}@media(max-width:640px){.g4{grid-template-columns:1fr 1fr}}table{border-collapse:collapse;width:100%;font-size:14px;margin-top:6px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--ln)}#usr button{padding:3px 10px}
+.msg.int{border-color:var(--rd);opacity:.9}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.g4 b{font-size:24px}@media(max-width:640px){.g4{grid-template-columns:1fr 1fr}}table{border-collapse:collapse;width:100%;font-size:14px;margin-top:6px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--ln)}#usr button{padding:3px 10px}#st,#le{overflow-wrap:anywhere;word-break:break-word}
+</style></head><body>
+<header><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h1>Forum Sinergi dan Solusi Permasalahan Layanan Pelanggan</h1><p>Laporkan masalah alat, teknisi menjawab langsung di thread. Satu kasus = satu tiket.</p></div><div id="usr" style="font-size:13px"></div></div></header>
+<main id="app"></main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+"use strict";
+const firebaseConfig={apiKey:"AIzaSyCh5xZ-d6WN6RiWD5AW1UvwhJBRoBIvyGQ",authDomain:"teknisicustomer.firebaseapp.com",projectId:"teknisicustomer",storageBucket:"teknisicustomer.firebasestorage.app",messagingSenderId:"1059150223021",appId:"1:1059150223021:web:d10a933cca4f70b537d824",measurementId:"G-LLRY10TZKS"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),googleProvider=new GoogleAuthProvider();
+// Pengaturan utama: batas waktu layanan, daftar alat, kategori, dan panduan.
+var SLA={
+P1:[0.5,8,"Alat tidak bisa dipakai, proyek terhenti"],
+P2:[2,24,"Fitur utama bermasalah, kerja bisa lanjut"],
+P3:[4,72,"Pertanyaan penggunaan / setting"],
+P4:[24,168,"Saran / permintaan pelatihan"]
+};
+var MODELS={
+"Alpha-GEO":["Matrix II Lite","Matrix III Lite","NetBOX2","L100 PRO+","L2 Plus","Matrix Mi","Matrix II","Matrix III","Matrix VI","Matrix Ultra","Matrix Ultra-B","Matrix DM","Matrix X","Falcon X"],
+"Intec":["Marvel Lite","Marvel Laser","Magic","Magic L","Magic InBase","Ranger M","Ranger B"]
+};
+var STAT=["Baru","Dalam proses","Menunggu pelanggan","Eskalasi L2","Eskalasi pabrikan","Selesai","Ditutup tanpa respon"];
+var FITUR=["GNSS RTK","Laser","AR / kamera","IMU tilt","Radio UHF/LoRa","4G / NTRIP","WiFi / WebUI","Bluetooth / controller","Layar on-board","Baterai","Memori / data","Firmware / software","Total station","Fisik"];
+// Kategori kasus -> kunci panduan teknis.
+var CAT={
+"Tidak dapat Fixed / lama Fixed":"rtk",
+"Koreksi: NTRIP / 4G / SIM":"ntrip",
+"Radio UHF / LoRa base-rover":"radio",
+"Bluetooth / controller / aplikasi":"bt",
+"WiFi / WebUI":"wifi",
+"Tilt IMU (inisialisasi / akurasi)":"imu",
+"Laser (bidik / jarak / akurasi)":"laser",
+"Kamera / AR stakeout / visual":"ar",
+"Layar / tombol / indikator":"layar",
+"Baterai / pengisian daya":"baterai",
+"Penyimpanan & unduh data":"memori",
+"Firmware / software / aktivasi":"firmware",
+"Total station: jarak / prisma":"ts",
+"Total station: orientasi / level / koneksi":"ts",
+"Hasil ukur tidak sesuai titik kontrol":"hasil",
+"Kerusakan fisik / garansi":"fisik",
+"Cara pakai / minta pelatihan":"cara",
+"Saran / masukan":"cara",
+"Lainnya":"cara"
+};
+// [minta dari pelanggan, cek pertama L1, eskalasi bila]
+var TS={rtk:["Foto layar status (solusi, satelit, PDOP, umur data koreksi), foto langit, lokasi","Langit terbuka? Mode rover/base benar? Sumber koreksi terhubung dan umur data kecil? Jarak ke base? Antena dan pole stabil?","Tetap Float di area terbuka dengan koreksi normal"],
+ntrip:["Foto pengaturan NTRIP (tanpa password), foto slot SIM, sinyal","Kuota/pulsa SIM? APN? Mountpoint, user, port benar? Sinyal operator? Coba hotspot HP","Kredensial benar dan sinyal ok tetapi gagal"],
+radio:["Foto layar radio base dan rover, foto antena TNC","Protokol, frekuensi, channel spacing sama? Antena terpasang? Daya radio? Tinggi base dan halangan?","Semua pengaturan sama tetapi tidak menerima"],
+bt:["Foto daftar perangkat, jenis controller, versi Android","Hapus pairing lalu pasang ulang; jarak dekat; izin Bluetooth dan lokasi aplikasi","Gagal di beberapa controller"],
+wifi:["Foto layar WiFi HP dan alamat yang dibuka","Sambung ke hotspot alat dulu; buka alamat sesuai manual; matikan data seluler HP","Hotspot tidak muncul"],
+imu:["Video saat dimiringkan, foto layar hasil, sudut tilt dan titik kontrol","Pastikan Fixed sebelum inisialisasi; ikuti petunjuk aplikasi; uji di titik kontrol pada tilt 0°/30°/60°","Selisih melebihi klaim pada tilt ≤30°"],
+laser:["Video titik laser + layar kamera bantu, foto target, jarak","Bersihkan lensa; pakai kamera bantu; target permukaan jelas; jarak dalam batas; uji di titik kontrol","Selisih di luar klaim pada jarak ≤10 m"],
+ar:["Rekam layar controller saat AR berjalan, foto kondisi cahaya, versi aplikasi","Lensa bawah bersih? Cahaya cukup? Titik desain dan sistem koordinat benar? Aplikasi terbaru?","Kamera tidak terbaca di aplikasi"],
+layar:["Foto indikator, kondisi terakhir sebelum mati","Isi daya 30 menit; tahan tombol power; cek konektor","Tetap mati setelah diisi"],
+baterai:["Foto indikator, charger dan kabel, mode kerja, suhu","Charger/kabel sesuai? Port bersih? Radio daya tinggi, laser, AR memperpendek waktu","Tidak mengisi dengan charger lain"],
+memori:["Foto layar penyimpanan, format data yang dicari","Cek mode logging; unduh via USB-C atau WebUI; memori siklik menimpa data lama","Berkas rusak / hilang"],
+firmware:["Versi aplikasi dan firmware, tipe controller","Perbarui sesuai panduan; cek kompatibilitas aplikasi (Intec: InPad Field Survey)","Gagal setelah update"],
+ts:["Foto layar ukur, setelan prisma, tinggi alat dan prisma, foto pemasangan di tripod","Konstanta prisma, tinggi target, backsight, level plat, baterai, Bluetooth","Selisih sudut/jarak berulang"],
+hasil:["Titik kontrol, sistem koordinat, tinggi antena, file proyek","Cek datum/CRS dan geoid, tinggi antena, koordinat base yang dimasukkan, transformasi","Parameter benar namun selisih melebihi klaim"],
+fisik:["Foto semua sisi, nomor seri, kronologi","Jangan dibuka; keringkan; arahkan ke proses garansi/service","—"],
+cara:["Fitur yang ingin dipelajari","Kirim video tutorial; tawarkan sesi 15 menit","—"]};
+var TPL=[["Sapaan & terima laporan","Halo [Nama], terima kasih sudah menghubungi kami. Laporan Anda sudah kami terima dengan nomor tiket [ID]. Saya dari tim support akan mendampingi sampai masalah selesai. Mohon kirim foto layar dan video singkat masalahnya bila belum ada."],
+["Minta data tambahan","Agar kami bisa membantu tepat sasaran, boleh dibantu: (1) model dan nomor seri [Model], (2) foto layar controller saat masalah muncul, (3) apa yang sedang dikerjakan, (4) sudah dicoba apa saja. Terima kasih, Pak/Bu [Nama]."],
+["Empati & konfirmasi paham","Kami paham ini mengganggu pekerjaan Bapak/Ibu di lapangan. Dari foto/video yang dikirim, yang kami lihat adalah … Apakah benar demikian? Kami bantu cek langkah demi langkah."],
+["Langkah solusi bertahap","Mari kita coba bertahap ya: Langkah 1 … Langkah 2 … Langkah 3 … Setelah tiap langkah, mohon kabari hasilnya atau kirim foto layarnya."],
+["Workaround sementara (P1)","Supaya pekerjaan Bapak/Ibu tidak terhenti, untuk sementara bisa dengan cara berikut: … Sementara itu kami lanjutkan penyelidikan penyebab utamanya dan update lagi dalam … jam."],
+["Eskalasi ke L2/pabrikan","Kasus ini kami teruskan ke tim teknis lanjutan/pabrikan karena memerlukan analisis data lebih dalam. Mohon tetap simpan file proyek dan jangan lakukan reset sebelum kami konfirmasi."],
+["Update berkala","Update tiket [ID]: saat ini … Langkah berikutnya: … Perkiraan update berikutnya: …"],
+["Sesi video call / remote","Agar lebih cepat, bolehkah kami jadwalkan video call singkat 15 menit? Kami bisa memandu langsung penggunaan fitur terkait. Kapan waktu yang nyaman?"],
+["Cara pakai / pelatihan","Terima kasih sudah bertanya. Untuk fitur … pada [Model], ini ringkasannya: … Jika berkenan, kami juga bisa adakan sesi pelatihan singkat untuk tim Bapak/Ibu."],
+["Di luar garansi / kerusakan fisik","Dari foto yang dikirim, kerusakan tampak karena … sehingga perlu pemeriksaan di service center. Kami bantu proses pengiriman dan estimasi biaya. Mohon jangan membuka bodi alat sendiri."],
+["Konfirmasi selesai","Senang masalah di [Model] sudah teratasi. Apakah ada yang masih mengganjal? Jika tidak, tiket [ID] kami tutup, dan Bapak/Ibu tetap bisa membalas kapan saja."],
+["Pelanggan kecewa / mendesak","Mohon maaf atas ketidaknyamanannya, Pak/Bu [Nama]. Kasus Anda kami prioritaskan sekarang. Saya akan memantau sampai ada solusi dan memberi update berkala."]];
+// Pengaturan Firebase dan status aplikasi.
+var CFG={TABLE:"cases",STAFF_COLLECTION:"users"},H3600=3600000;
+var cases=[],view="list",cur=null,sess=null,F={q:"",cat:"",co:"",stat:"",prio:"",theme:""};
+var unsubscribeCases=null;
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function ago(t){var m=Math.round((Date.now()-t)/60000);return m<60?m+" mnt lalu":m<1440?Math.round(m/60)+" jam lalu":Math.round(m/1440)+" hari lalu"}
+function ck(s){return String(s||"").trim().toLowerCase().replace(/\s+/g," ")}
+// Samakan kapitalisasi dengan data pertama yang sudah tersimpan.
+function canonicalCompany(name){
+var match=cases.find(function(c){return ck(c.company)==ck(name)});
+return match?match.company:String(name||"").trim()
+}
+function canonicalCustomer(name,company){
+var normalizedCompany=canonicalCompany(company);
+var match=cases.find(function(c){return ck(c.company)==ck(normalizedCompany)&&ck(c.name)==ck(name)});
+return match?match.name:String(name||"").trim()
+}
+var MAX_ATTACHMENT_BYTES=1024*1024;
+async function collectAttachments(input,link){
+var files=Array.from(input.files||[]);
+var total=files.reduce(function(sum,file){return sum+file.size},0);
+var url=String(link||"").trim();
+if(total>MAX_ATTACHMENT_BYTES)throw new Error("Ukuran total foto/video lokal maksimal 1 MB per kiriman. Untuk file lebih besar, tempelkan tautan Google Drive atau penyimpanan lain.");
+if(url&&!/^https:\/\//i.test(url))throw new Error("Tautan lampiran harus diawali https://.");
+var items=await Promise.all(files.map(function(file){
+return new Promise(function(resolve,reject){
+if(!/^image\/|^video\//.test(file.type)){
+reject(new Error("Pilih file foto atau video saja."));
+return
+}
+var reader=new FileReader();
+reader.onload=function(){resolve({name:file.name,type:file.type,data:reader.result})};
+reader.onerror=function(){reject(new Error("File tidak dapat dibaca."))};
+reader.readAsDataURL(file)
+})
+}));
+if(url)items.push({name:"Tautan penyimpanan",url:url});
+return items
+}
+function attachmentMarkup(items,legacyLink){
+var list=(items||[]).slice();
+if(legacyLink&&/^https:\/\//i.test(legacyLink)&&!list.some(function(item){return item.url==legacyLink}))list.push({name:"Lampiran",url:legacyLink});
+return list.map(function(item){
+var name=esc(item.name||"Lampiran");
+if(item.data&&/^data:image\//i.test(item.data))return'<div><a href="'+esc(item.data)+'" target="_blank" rel="noopener"><img src="'+esc(item.data)+'" alt="'+name+'" style="display:block;max-width:100%;max-height:360px;margin:8px 0"></a><span class="mu">'+name+'</span></div>';
+if(item.data&&/^data:video\//i.test(item.data))return'<div><video controls preload="metadata" style="display:block;max-width:100%;max-height:360px;margin:8px 0"><source src="'+esc(item.data)+'" type="'+esc(item.type||"")+'"></video><span class="mu">'+name+'</span></div>';
+if(item.url&&/^https:\/\//i.test(item.url))return'<div><a href="'+esc(item.url)+'" target="_blank" rel="noopener">'+name+'</a></div>';
+return""
+}).join("")
+}
+function opts(arr,sel,all){return(all?'<option value="">'+all+'</option>':"")+arr.map(function(x){return'<option'+(x==sel?" selected":"")+'>'+esc(x)+'</option>'}).join("")}
+var isStaff=function(){return sess&&sess.role==="Teknisi"};
+var casesRef=collection(db,CFG.TABLE);
+function sortCases(list){return list.sort(function(a,b){return(Number(b.created)||0)-(Number(a.created)||0)})}
+var API={
+ load:async function(){if(!auth.currentUser)return [];var q=isStaff()?query(casesRef):query(casesRef,where("createdBy","==",auth.currentUser.uid));var snap=await getDocs(q);return sortCases(snap.docs.map(function(d){return d.data()}))},
+ save:async function(c){if(!auth.currentUser)throw new Error("Sesi login tidak ditemukan.");if(!c.createdBy)c.createdBy=auth.currentUser.uid;await setDoc(doc(db,CFG.TABLE,c.id),c,{merge:true})}
+};
+async function refresh(){try{cases=await API.load();$("#st")&&($("#st").textContent="")}catch(e){console.error("Firestore:",e);$("#st")&&($("#st").textContent="Gagal memuat data. Periksa Firestore Rules dan koneksi.")}}
+function startRealtime(){if(unsubscribeCases){unsubscribeCases();unsubscribeCases=null}if(!sess||!auth.currentUser)return;var q=isStaff()?query(casesRef):query(casesRef,where("createdBy","==",auth.currentUser.uid));unsubscribeCases=onSnapshot(q,function(snap){cases=sortCases(snap.docs.map(function(d){return d.data()}));if(view!=="new")render()},function(err){console.error("Realtime:",err);var st=$("#st");if(st)st.textContent="Gagal memuat tiket. Periksa Firestore Rules dan koneksi."})}
+async function mutate(id,fn){await refresh();var c=cases.find(function(x){return x.id==id});if(!c)return;fn(c);try{await API.save(c)}catch(e){alert("Gagal menyimpan. Periksa koneksi lalu coba lagi.");return}render()}
+function nextId(){var n=cases.reduce(function(m,c){var k=parseInt(String(c.id).replace(/\D/g,""))||0;return k>m?k:m},0)+1;return"TKT-"+String(n).padStart(4,"0")}
+function vis(){return isStaff()?cases:cases.filter(function(c){return ck(c.company)==ck(sess.company)})}
+function firstTech(c){var r=(c.replies||[]).find(function(x){return x.role=="Teknisi"&&!x.internal});return r?r.t:0}
+function slaBad(c){var f=firstTech(c);return(f||Date.now())-c.created>SLA[c.prio][0]*H3600}
+function slaTag(c){if(c.status=="Selesai"||c.status=="Ditutup tanpa respon")return"";if(firstTech(c))return"";var d=c.created+SLA[c.prio][0]*H3600-Date.now();return d<0?'<span class="b P1">Respon melewati SLA</span>':'<span class="b">Batas respon '+(d>H3600?Math.round(d/H3600)+" jam":Math.round(d/60000)+" mnt")+'</span>'}
+function render(){var a=$("#app");a.innerHTML="";var u=$("#usr");u.innerHTML=sess?'<span>'+esc(sess.name)+' · '+esc(sess.role==="Teknisi"?"Technical Support":sess.company)+'</span> <button id="lo">Keluar</button>':"";if(sess)$("#lo").onclick=async function(){try{await signOut(auth)}catch(e){console.error(e)}sessionStorage.removeItem("sess");sess=null;view="list";if(unsubscribeCases){unsubscribeCases();unsubscribeCases=null}render()};if(!sess)return loginView(a);if(view==="new")return formView(a);if(view==="case"){var c=vis().find(function(x){return x.id==cur});if(c)return caseView(a,c)}listView(a)}
+function loginView(a){
+a.innerHTML='<div class="card" style="max-width:460px;margin:20px auto"><h2>Masuk Forum Support</h2><label>Saya adalah<select id="lr"><option value="Pelanggan">Pelanggan</option><option value="Teknisi">Teknisi</option></select></label><div id="customerFields"><div class="chips"><button type="button" class="chip on" id="tabLogin">Masuk</button><button type="button" class="chip" id="tabRegister">Daftar akun</button></div><div id="customerRegisterFields" style="display:none"><label>Nama PIC *<input id="regName" placeholder="Nama Anda"></label><label>Perusahaan / instansi *<input id="regCompany" placeholder="Nama perusahaan"></label><label>Nomor WhatsApp *<input id="regWa" placeholder="08xxxxxxxxxx"></label></div><label>Email *<input id="customerEmail" type="email" placeholder="email@perusahaan.com" autocomplete="email"></label><label>Password *<input id="customerPassword" type="password" placeholder="Minimal 6 karakter" autocomplete="current-password"></label><button class="pri" id="customerEmailBtn">Masuk dengan Email</button><button id="customerGoogleBtn" type="button" style="display:block;width:100%;margin-top:10px">Lanjutkan dengan Google</button></div><div id="techFields" style="display:none"><label>Email teknisi<input id="email" type="email" placeholder="email@perusahaan.com"></label><label>Password<input id="password" type="password" placeholder="Password Firebase"></label><button class="pri" id="loginFormBtn">Masuk dengan Email</button><button id="googleLoginBtn" type="button" style="display:block;width:100%;margin-top:10px;background:#4285f4;color:white">Masuk dengan Google</button><p class="mu">Akun Teknisi hanya dapat dibuat dan diaktifkan oleh Administrator.</p></div><p class="mu" id="le"></p><p class="note">Customer hanya dapat melihat tiket dari akunnya sendiri. Teknisi aktif dapat melihat seluruh tiket.</p></div>';
+var registering=false;
+function setTab(on){registering=on;$('#customerRegisterFields').style.display=on?'':'none';$('#customerEmailBtn').textContent=on?'Daftar dan buat akun':'Masuk dengan Email';$('#tabLogin').classList.toggle('on',!on);$('#tabRegister').classList.toggle('on',on);$('#customerPassword').autocomplete=on?'new-password':'current-password'}
+$('#tabLogin').onclick=function(){setTab(false)};$('#tabRegister').onclick=function(){setTab(true)};
+$('#lr').onchange=function(){var tech=this.value==='Teknisi';$('#customerFields').style.display=tech?'none':'';$('#techFields').style.display=tech?'':'none'};
+$('#loginFormBtn').onclick=async function(){var email=$('#email').value.trim(),password=$('#password').value;if(!email||!password){$('#le').textContent='Email dan password wajib diisi.';return}try{await signInWithEmailAndPassword(auth,email,password);$('#le').textContent='Login berhasil. Memeriksa profil dan hak akses teknisi...'}catch(err){var messages={'auth/invalid-credential':'Email atau password salah.','auth/user-not-found':'Email belum terdaftar di Firebase Authentication.','auth/wrong-password':'Password salah.','auth/too-many-requests':'Terlalu banyak percobaan. Coba lagi nanti.','auth/network-request-failed':'Koneksi ke Firebase gagal. Periksa internet.'};$('#le').textContent='Login gagal: '+(messages[err.code]||err.message)}};
+$('#googleLoginBtn').onclick=async function(){try{await signInWithPopup(auth,googleProvider)}catch(err){$('#le').textContent='Login Google gagal: '+err.message}};
+async function finishCustomer(user,profile){var ref=doc(db,CFG.STAFF_COLLECTION,user.uid),snap=await getDoc(ref);if(snap.exists()){var old=snap.data();if(old.role!=='Customer'||old.active===false)throw new Error('Akun ini bukan akun Customer aktif. Jika Anda Teknisi, gunakan menu login Teknisi.');profile=Object.assign({},old,profile||{});}else{profile=Object.assign({role:'Customer',active:true,name:user.displayName||user.email,company:'',wa:'',email:user.email,createdAt:Date.now()},profile||{});profile.role='Customer';profile.active=true;await setDoc(ref,profile)}sess={role:'Pelanggan',name:profile.name||user.displayName||user.email,company:profile.company||'',wa:profile.wa||'',uid:user.uid,email:user.email};sessionStorage.setItem('sess',JSON.stringify(sess));view='list';await refresh();startRealtime();render()}
+$('#customerEmailBtn').onclick=async function(){var email=$('#customerEmail').value.trim(),password=$('#customerPassword').value;if(!email||!password){$('#le').textContent='Email dan password wajib diisi.';return}try{if(registering){var name=$('#regName').value.trim(),company=$('#regCompany').value.trim(),wa=$('#regWa').value.trim();if(!name||!company||!wa){$('#le').textContent='Nama PIC, perusahaan, dan WhatsApp wajib diisi.';return}if(password.length<6){$('#le').textContent='Password minimal 6 karakter.';return}var cred=await createUserWithEmailAndPassword(auth,email,password);var profile={role:'Customer',active:true,name:name,company:company,wa:wa,email:email,createdAt:Date.now()};await setDoc(doc(db,CFG.STAFF_COLLECTION,cred.user.uid),profile);await finishCustomer(cred.user,profile)}else{await signInWithEmailAndPassword(auth,email,password);$('#le').textContent='Login berhasil. Memuat profil Customer...'}}catch(err){$('#le').textContent=(registering?'Pendaftaran':'Login')+' gagal: '+(err.code==='auth/email-already-in-use'?'Email sudah terdaftar. Silakan masuk.':err.message)}};
+$('#customerGoogleBtn').onclick=async function(){try{var name=$('#regName')?$('#regName').value.trim():'';var company=$('#regCompany')?$('#regCompany').value.trim():'';var wa=$('#regWa')?$('#regWa').value.trim():'';if(!name||!company||!wa){$('#le').textContent='Isi Nama PIC, perusahaan, dan WhatsApp pada bagian Daftar akun sebelum melanjutkan dengan Google.';setTab(true);return}var cred=await signInWithPopup(auth,googleProvider);var profile={role:'Customer',active:true,name:name,company:company,wa:wa,email:cred.user.email,createdAt:Date.now()};var ref=doc(db,CFG.STAFF_COLLECTION,cred.user.uid),snap=await getDoc(ref);if(!snap.exists())await setDoc(ref,profile);else if(snap.data().role!=='Customer'||snap.data().active===false)throw new Error('Akun ini bukan akun Customer aktif. Gunakan menu login Teknisi bila sesuai.');await finishCustomer(cred.user,snap.exists()?snap.data():profile)}catch(err){$('#le').textContent='Login Google gagal: '+err.message}};
+}
+var THEMES=[["","Semua tema"],["rtk","Fixed / RTK"],["ntrip","NTRIP / 4G"],["radio","Radio"],["imu","Tilt IMU"],["laser","Laser"],["ar","AR / visual"],["baterai","Baterai"],["ts","Total station"],["cara","Cara pakai"]];
+function csv(list){var q=function(v){return'"'+String(v==null?"":v).replace(/"/g,'""')+'"'};var rows=[["ID","Waktu masuk","Perusahaan","PIC","WhatsApp","Merek","Model","No. seri","Kategori","Prioritas","Status","Respon pertama (jam)","SLA respon","CSAT","Judul"]];list.forEach(function(c){var f=firstTech(c);rows.push([c.id,new Date(c.created).toLocaleString("id-ID"),c.company,c.name,c.wa,c.brand,c.model,c.serial,c.cat,c.prio,c.status,f?((f-c.created)/H3600).toFixed(1):"",f?(slaBad(c)?"Lewat":"Ok"):(slaBad(c)?"Lewat":"Berjalan"),c.csat||"",c.title])});
+var b=new Blob(["\ufeff"+rows.map(function(r){return r.map(q).join(",")}).join("\n")],{type:"text/csv"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="log-tiket.csv";document.body.appendChild(a);a.click();a.remove()}
+function listView(a){var all=vis(),fl=all.filter(function(c){var t=(c.title+" "+c.desc+" "+c.model+" "+c.name+" "+c.company).toLowerCase();return(!F.q||t.indexOf(F.q.toLowerCase())>=0)&&(!F.cat||c.cat==F.cat)&&(!F.co||ck(c.company)==F.co)&&(!F.stat||c.status==F.stat)&&(!F.prio||c.prio==F.prio)&&(!F.theme||CAT[c.cat]==F.theme)}).sort(function(x,y){return y.created-x.created});
+var open=function(c){return c.status!="Selesai"&&c.status!="Ditutup tanpa respon"},h="";
+if(isStaff()){var cos={};all.forEach(function(c){var k=ck(c.company);(cos[k]=cos[k]||{n:c.company,pics:{},t:0,o:0}).t++;cos[k].pics[c.name]=1;if(open(c))cos[k].o++});
+h+='<div class="g4"><div class="card"><b>'+all.length+'</b><div class="mu">Total kasus</div></div><div class="card"><b>'+all.filter(open).length+'</b><div class="mu">Masih terbuka</div></div><div class="card"><b>'+all.filter(function(c){return open(c)&&c.prio=="P1"}).length+'</b><div class="mu">P1 terbuka</div></div><div class="card"><b>'+all.filter(slaBad).length+'</b><div class="mu">Melewati SLA respon</div></div></div>';
+h+='<div class="card" style="overflow:auto"><b>Monitoring per perusahaan</b><table><tr><th>Perusahaan</th><th>PIC</th><th>Kasus</th><th>Terbuka</th></tr>'+Object.keys(cos).map(function(k){var o=cos[k];return'<tr><td><a class="back" data-co="'+esc(k)+'">'+esc(o.n)+'</a></td><td>'+esc(Object.keys(o.pics).join(", "))+'</td><td>'+o.t+'</td><td>'+o.o+'</td></tr>'}).join("")+(all.length?"":'<tr><td colspan="4" class="mu">Belum ada kasus.</td></tr>')+'</table></div>'}
+h+='<div class="chips">'+THEMES.map(function(t){return'<button class="chip'+(F.theme==t[0]?" on":"")+'" data-th="'+t[0]+'">'+t[1]+'</button>'}).join("")+'</div><div class="bar"><input id="q" placeholder="Cari kasus…" value="'+esc(F.q)+'"><select id="fs">'+opts(STAT,F.stat,"Semua status")+'</select><select id="fp">'+opts(["P1","P2","P3","P4"],F.prio,"Semua prioritas")+'</select>'+(isStaff()?'<button id="ex">Ekspor CSV</button>':"")+'<button class="pri" id="nw">+ Kasus baru</button><button id="rf">Muat ulang</button></div><div class="mu" id="st"></div>';
+h+=fl.length?fl.map(function(c){return'<div class="card case" data-id="'+esc(c.id)+'"><div class="row"><span class="b '+esc(c.prio)+'">'+esc(c.prio)+'</span><span class="b">'+esc(c.status)+'</span>'+(isStaff()?slaTag(c):"")+'<span class="mu">'+esc(c.id)+' · '+esc(c.brand)+' '+esc(c.model)+'</span></div><h2>'+esc(c.title)+'</h2><div class="mu">'+(isStaff()?esc(c.company)+' · PIC '+esc(c.name)+' · ':"")+esc(c.cat)+' · '+ago(c.created)+' · '+(c.replies||[]).filter(function(r){return isStaff()||!r.internal}).length+' balasan</div></div>'}).join(""):'<div class="card mu">Belum ada kasus. Klik "+ Kasus baru" untuk melapor.</div>';
+a.innerHTML=h;
+a.querySelectorAll("[data-co]").forEach(function(l){l.onclick=function(){F.co=F.co==l.dataset.co?"":l.dataset.co;render()}});a.querySelectorAll("[data-th]").forEach(function(b){b.onclick=function(){F.theme=b.dataset.th;render()}});a.querySelectorAll(".case").forEach(function(e){e.onclick=function(){cur=e.dataset.id;view="case";render()}});
+$("#q").oninput=function(e){F.q=e.target.value;var p=e.target.selectionStart;render();var q=$("#q");q.focus();q.setSelectionRange(p,p)};$("#fs").onchange=function(e){F.stat=e.target.value;render()};$("#fp").onchange=function(e){F.prio=e.target.value;render()};$("#nw").onclick=function(){view="new";render()};$("#rf").onclick=async function(){await refresh();render()};if($("#ex"))$("#ex").onclick=function(){csv(fl)}}
+function caseView(a,c){var st=isStaff(),k=CAT[c.cat]||"cara",g=TS[k];
+var h='<a class="back" id="bk">← Kembali</a><div class="card"><div class="row"><span class="b '+esc(c.prio)+'">'+esc(c.prio)+'</span><span class="b">'+esc(c.status)+'</span>'+(st?slaTag(c):"")+'<span class="mu">'+esc(c.id)+'</span></div><h2>'+esc(c.title)+'</h2><div class="mu">'+esc(c.company)+' · PIC '+esc(c.name)+(c.wa?" · WA "+esc(c.wa):"")+'<br>'+esc(c.brand)+' '+esc(c.model)+(c.serial?" · SN "+esc(c.serial):"")+' · '+esc(c.cat)+'</div><p style="white-space:pre-wrap">'+esc(c.desc)+'</p>'+(c.tried?'<div class="mu">Sudah dicoba: '+esc(c.tried)+'</div>':"")+(c.link&&/^https:\/\//.test(c.link)?'<div><a href="'+esc(c.link)+'" target="_blank" rel="noopener">Foto/video pelanggan</a></div>':"")+'<div class="mu">Target '+c.prio+': respon '+SLA[c.prio][0]+' jam, solusi/workaround '+SLA[c.prio][1]+' jam</div></div>';
+if(c.attachments&&c.attachments.length)h+=attachmentMarkup(c.attachments);
+if(st)h+='<div class="hint"><b>Panduan L1 (internal, draf umum; validasi dengan vendor)</b>Minta dari pelanggan: '+esc(g[0])+'<br>Cek pertama: '+esc(g[1])+'<br>Eskalasi bila: '+esc(g[2])+'</div>';
+h+='<h3>Thread balasan</h3>';var rs=(c.replies||[]).map(function(r,i){r._i=i;return r}).filter(function(r){return st||!r.internal});
+h+=rs.map(function(r){return'<div class="msg '+(r.internal?"int":r.sol?"sol":r.role=="Teknisi"?"t":"")+'"><b>'+esc(r.name)+'</b> <span class="b">'+esc(r.role)+(r.role=="Pelanggan"&&r.company?" · "+esc(r.company):"")+'</span>'+(r.internal?' <span class="b P4">Catatan internal</span>':"")+(r.sol?' <span class="b ok">Solusi</span>':"")+' <span class="mu">'+ago(r.t)+'</span><br>'+esc(r.text)+(st&&r.role=="Teknisi"&&!r.sol&&!r.internal?'<br><a class="back" data-sol="'+r._i+'">Tandai sebagai solusi</a>':"")+'</div>'}).join("")||'<div class="mu">Belum ada balasan.</div>';
+rs.forEach(function(r){h+=attachmentMarkup(r.attachments)});
+h+='<div class="card"><h3 style="margin-top:0">Tulis balasan</h3>'+(st?'<label>Template balasan<select id="tp">'+opts(TPL.map(function(t){return t[0]}),"","— pilih template —")+'</select></label>':"")+'<label>Balasan<textarea id="rt"></textarea></label><div class="g2">'+(st?'<label>Ubah status<select id="ss">'+opts(STAT,c.status)+'</select></label><label class="chk"><input type="checkbox" id="in"> Catatan internal (tidak terlihat pelanggan)</label>':"")+'<label>Foto/video (tautan https)<input id="rl" placeholder="opsional"></label></div><p><button class="pri" id="sd">Kirim balasan</button></p></div>';
+var done=c.status=="Selesai"||c.status=="Ditutup tanpa respon";
+if(!st&&!done)h+='<p><button id="fin">Masalah sudah teratasi, tutup kasus</button></p>';
+if(done)h+='<div class="card"><b>Penilaian bantuan (CSAT 1–5):</b> '+(c.csat?esc(c.csat)+" / 5":st?"belum dinilai":[1,2,3,4,5].map(function(n){return'<button data-cs="'+n+'">'+n+'</button> '}).join(""))+'</div>';
+a.innerHTML=h;$("#rt").parentElement.insertAdjacentHTML("afterend",'<label>Unggah foto/video dari perangkat<input id="replyFiles" type="file" accept="image/*,video/*" multiple></label><p class="mu">Maksimal 1 MB per kiriman untuk file lokal. File lebih besar: tempelkan tautan HTTPS pada kolom tautan.</p>');$("#sd").insertAdjacentHTML("afterend",'<span class="mu" id="replyError"></span>');$("#bk").onclick=function(){view="list";render()};
+if($("#tp"))$("#tp").onchange=function(e){var t=TPL.find(function(x){return x[0]==e.target.value});if(t)$("#rt").value=t[1].replace(/\[Nama\]/g,c.name).replace(/\[Model\]/g,c.model).replace(/\[ID\]/g,c.id)};
+a.querySelectorAll("[data-sol]").forEach(function(l){l.onclick=function(){mutate(c.id,function(n){n.replies[+l.dataset.sol].sol=true;n.status="Selesai"})}});
+a.querySelectorAll("[data-cs]").forEach(function(b){b.onclick=function(){mutate(c.id,function(n){n.csat=+b.dataset.cs})}});
+if($("#fin"))$("#fin").onclick=function(){mutate(c.id,function(n){n.status="Selesai";n.replies.push({role:"Pelanggan",name:sess.name,company:sess.company,t:Date.now(),text:"Masalah sudah teratasi. Terima kasih."})})};
+$("#sd").onclick=async function(){var tx=$("#rt").value.trim();if(!tx)return;try{var attachments=await collectAttachments($("#replyFiles"),$("#rl").value);await mutate(c.id,function(n){n.replies=n.replies||[];n.replies.push({role:st?"Teknisi":"Pelanggan",name:sess.name,company:sess.company,t:Date.now(),internal:st&&$("#in").checked,text:tx,attachments:attachments});if(st&&!$("#in").checked)n.status=$("#ss").value;else if(!st&&n.status=="Menunggu pelanggan")n.status="Dalam proses"})}catch(error){$("#replyError").textContent=error.message||"Lampiran gagal diproses."}}}
+function formView(a){var st=isStaff();
+a.innerHTML='<a class="back" id="bk">← Kembali</a><div class="card"><h2>Buat kasus baru</h2><div class="g2"><label>Nama PIC *<input id="n" value="'+esc(st?"":sess.name)+'"'+(st?"":" readonly")+'></label><label>Perusahaan / instansi *<input id="co" value="'+esc(st?"":sess.company)+'"'+(st?"":" readonly")+'></label><label>Nomor WhatsApp *<input id="wa" value="'+esc(sess.wa||"")+'" placeholder="08xxxxxxxxxx"></label><label>Merek alat *<select id="br">'+opts(Object.keys(MODELS))+'</select></label><label>Model alat *<select id="md"></select></label><label>Nomor seri (stiker bawah alat)<input id="sn"></label></div><label>Apa yang paling mendekati masalah Anda? *<select id="ct">'+opts(Object.keys(CAT))+'</select></label><div class="hint" id="hn"></div><label>Judul singkat *<input id="ti" placeholder="Mis. Magic L tidak Fixed di lokasi A"></label><label>Ceritakan masalahnya * (apa yang dikerjakan, apa yang muncul di layar, sejak kapan)<textarea id="ds"></textarea></label><label>Apa yang sudah Anda coba?<textarea id="tr" style="min-height:60px"></textarea></label><label>Tautan foto/video (https, mis. Google Drive)<input id="lk"></label><label>Apakah pekerjaan Anda sedang terhenti? *<select id="pr"><option value="P1">Ya, terhenti sekarang (P1)</option><option value="P2">Bisa lanjut dengan cara lain (P2)</option><option value="P3" selected>Pertanyaan biasa (P3)</option><option value="P4">Saran (P4)</option></select></label><label class="chk"><input type="checkbox" id="cs"> Saya setuju foto/video dan data ini dipakai tim support untuk membantu masalah saya *</label><p><button class="pri" id="go">Kirim kasus</button> <span class="mu" id="er"></span></p></div>';
+$("#tr").parentElement.insertAdjacentHTML("afterend",'<label>Unggah foto/video dari perangkat<input id="caseFiles" type="file" accept="image/*,video/*" multiple></label><p class="mu">Maksimal 1 MB total untuk file lokal. Video atau file lebih besar: tempelkan tautan HTTPS.</p>');
+var mdf=function(){$("#md").innerHTML=opts(MODELS[$("#br").value].concat(["Tidak tahu"]))},hf=function(){$("#hn").innerHTML="<b>Bukti yang membantu teknisi</b>"+esc(TS[CAT[$("#ct").value]][0])};mdf();hf();
+$("#br").onchange=mdf;$("#ct").onchange=hf;$("#bk").onclick=function(){view="list";render()};
+$("#go").onclick=async function(){var v=function(i){return $(i).value.trim()};if(!v("#n")||!v("#co")||!v("#wa")||!v("#ti")||!v("#ds")||!$("#cs").checked){$("#er").textContent="Lengkapi isian bertanda * dan centang persetujuan.";return}
+await refresh();var c={id:nextId(),title:v("#ti"),name:v("#n"),company:v("#co"),wa:v("#wa"),brand:$("#br").value,model:$("#md").value,serial:v("#sn"),cat:$("#ct").value,desc:v("#ds"),tried:v("#tr"),link:"",prio:$("#pr").value,status:"Baru",created:Date.now(),replies:[],by:sess.name,createdBy:auth.currentUser.uid};try{c.attachments=await collectAttachments($("#caseFiles"),v("#lk"));c.company=canonicalCompany(c.company);c.name=canonicalCustomer(c.name,c.company)}catch(error){$("#er").textContent=error.message||"Lampiran gagal diproses.";return}
+try{await API.save(c)}catch(e){$("#er").textContent="Gagal menyimpan. Coba lagi.";return}await refresh();cur=c.id;view="case";render()}}
+try{sess=JSON.parse(sessionStorage.getItem("sess")||"null")}catch(e){sess=null}
+render();
+onAuthStateChanged(auth,async function(user){
+ if(!user){if(sess){sess=null;sessionStorage.removeItem('sess')}if(unsubscribeCases){unsubscribeCases();unsubscribeCases=null}render();return}
+ if(user.isAnonymous){await signOut(auth);return}
+ try{var profileSnap=await getDoc(doc(db,CFG.STAFF_COLLECTION,user.uid));if(!profileSnap.exists()){sess=null;sessionStorage.removeItem('sess');await signOut(auth);render();$('#le').textContent='Login Firebase berhasil, tetapi profil teknisi belum ada. Di Firestore buat dokumen '+CFG.STAFF_COLLECTION+'/'+user.uid+' (Document ID harus sama dengan UID), lalu isi role: "Teknisi", active: true, name, dan email.';return}var profile=profileSnap.data();
+  if(profile.role==='Teknisi'&&profile.active===true){sess={role:'Teknisi',name:profile.name||user.displayName||user.email,company:'',uid:user.uid,email:user.email}}
+  else if(profile.role==='Customer'&&profile.active!==false){sess={role:'Pelanggan',name:profile.name||user.displayName||user.email,company:profile.company||'',wa:profile.wa||'',uid:user.uid,email:user.email}}
+  else throw new Error('Akun belum aktif atau role tidak memiliki izin. Hubungi Administrator.');
+  sessionStorage.setItem('sess',JSON.stringify(sess));view='list';await refresh();startRealtime();render()
+ }catch(err){console.error('Validasi akun:',err);sess=null;sessionStorage.removeItem('sess');await signOut(auth);render();$('#le').textContent=err.code==='permission-denied'?'Profil ditolak oleh Firestore Rules. Izinkan pengguna membaca dokumen users/{UID akun}.':(err.message||'Profil akun tidak dapat divalidasi. Hubungi administrator.')}
+});
+</script></body></html>
